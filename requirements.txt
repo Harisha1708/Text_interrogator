@@ -2,7 +2,9 @@ streamlit
 llama-index
 chromadb
 pymupdf
+pypdf
 llama-index-core
 llama-index-vector-stores-chroma
 llama-index-llms-google-genai
 llama-index-embeddings-google-genai
+llama-index-readers-file
