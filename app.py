@@ -28,7 +28,8 @@ Settings.embed_model = GoogleGenAIEmbedding(model_name="gemini-embedding-2-previ
 # 3. Cache the vector index so it doesn't reload and re-embed on every click
 @st.cache_resource
 def load_index():
-    db = chromadb.PersistentClient(path="./chroma_db")
+    # Use EphemeralClient instead of PersistentClient to avoid cloud write permissions errors
+    db = chromadb.EphemeralClient()
     chroma_collection = db.get_or_create_collection("textbook_index")
     vector_store = ChromaVectorStore(chroma_collection=chroma_collection)
     storage_context = StorageContext.from_defaults(vector_store=vector_store)
