@@ -38,24 +38,30 @@ class RAGEngine:
         self.setup_models()
 
     def setup_models(self):
-        # 100% Local Models with Ollama (No API Keys needed)
+        # 1. First priority: Check if Google API Key is provided (ideal for Cloud deployment)
+        api_key = AppConfig.get_google_api_key()
+        if api_key:
+            os.environ["GOOGLE_API_KEY"] = api_key
+            Settings.llm = GoogleGenAI(model="gemini-3.6-flash")
+            Settings.embed_model = GoogleGenAIEmbedding(model_name="gemini-embedding-2-preview")
+            print("Running in Google Gemini Cloud Mode")
+            return
+
+        # 2. Second priority: If running locally on your laptop, try Ollama
         try:
+            import ollama
+            # Test if local Ollama daemon is reachable
+            ollama.list()
             from core.local_models import LocalOllamaLLM, LocalOllamaEmbedding
             Settings.llm = LocalOllamaLLM(model_name="phi3:mini")
             Settings.embed_model = LocalOllamaEmbedding(model_name="nomic-embed-text")
             print("Running in 100% Offline Local Mode with Ollama (phi3:mini + nomic-embed-text)")
-        except Exception as e:
-            # Fallback to Google Gemini if local Ollama fails
-            api_key = AppConfig.get_google_api_key()
-            if api_key:
-                os.environ["GOOGLE_API_KEY"] = api_key
-                Settings.llm = GoogleGenAI(model="gemini-3.6-flash")
-                Settings.embed_model = GoogleGenAIEmbedding(model_name="gemini-embedding-2-preview")
-            else:
-                from llama_index.core.embeddings.mock_embed_model import MockEmbedding
-                from llama_index.core.llms.mock import MockLLM
-                Settings.embed_model = MockEmbedding(embed_dim=768)
-                Settings.llm = MockLLM()
+        except Exception:
+            # Fallback to Mock in test/unconnected environments
+            from llama_index.core.embeddings.mock_embed_model import MockEmbedding
+            from llama_index.core.llms.mock import MockLLM
+            Settings.embed_model = MockEmbedding(embed_dim=768)
+            Settings.llm = MockLLM()
 
     def index_nodes(self, nodes: List[Any], conversation_id: str):
         """Indexes parsed nodes into ChromaDB tagged with conversation_id metadata."""
