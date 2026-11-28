@@ -2,6 +2,8 @@ import os
 from typing import List, Dict, Any, Optional
 from llama_index.core import VectorStoreIndex, StorageContext, Settings, PromptTemplate
 from llama_index.core.schema import NodeWithScore
+from llama_index.llms.google_genai import GoogleGenAI
+from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
 from core.config import AppConfig
 
 # Safe import for ChromaVectorStore across all environments
