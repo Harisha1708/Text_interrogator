@@ -1,0 +1,22 @@
+# Environment and Secrets
+.env
+.streamlit/secrets.toml
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Local Persistence & Databases
+interrogator.db
+storage/
+chroma_db/
+test_chroma/
+test_chroma_vault/
+*.sqlite3
+
+# Uploaded Files
+data/*.pdf
+storage/uploaded_pdfs/
